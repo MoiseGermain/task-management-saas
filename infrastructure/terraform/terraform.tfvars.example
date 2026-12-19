@@ -1,0 +1,5 @@
+aws_region         = "us-east-1"
+aws_profile        = "terraform-admin"
+environment        = "dev"
+vpc_cidr           = "10.30.0.0/16"
+enable_nat_gateway = false
