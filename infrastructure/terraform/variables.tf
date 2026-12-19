@@ -27,3 +27,14 @@ variable "enable_nat_gateway" {
   type        = bool
   default     = false
 }
+
+variable "cluster_endpoint_public_access_cidrs" {
+  description = "Your trusted public IP CIDR for Kubernetes API access."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = length(var.cluster_endpoint_public_access_cidrs) > 0
+    error_message = "Set your trusted public IP CIDR in terraform.tfvars before planning EKS."
+  }
+}

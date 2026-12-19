@@ -3,3 +3,7 @@ aws_profile        = "terraform-admin"
 environment        = "dev"
 vpc_cidr           = "10.30.0.0/16"
 enable_nat_gateway = false
+
+# Replace with your trusted public IPv4 address in CIDR notation.
+# Example only: 203.0.113.10/32
+cluster_endpoint_public_access_cidrs = ["203.0.113.10/32"]

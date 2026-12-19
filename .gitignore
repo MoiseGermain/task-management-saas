@@ -39,3 +39,7 @@ Thumbs.db
 # Terraform saved plans
 tfplan
 **/tfplan
+
+# Local Terraform variable files
+*.tfvars
+!*.tfvars.example
