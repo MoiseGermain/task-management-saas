@@ -133,5 +133,51 @@ jobs:
 
       - name: Verify deployment
         run: |
+          kubectl rollout status deployment/api-gateway -n task-management --timeout=180s
+          kubectl rollout status deployment/auth-service -n task-management --timeout=180s
+          kubectl rollout status deployment/task-service -n task-management --timeout=180s
           kubectl get deployments -n task-management
           kubectl get pods -n task-management
+
+      - name: Run post-deployment smoke tests
+        run: |
+          set -e
+
+          python3 -m venv /tmp/task-management-smoke-venv
+          /tmp/task-management-smoke-venv/bin/pip install \
+            --quiet \
+            "requests>=2.32,<3"
+
+          kubectl port-forward \
+            -n task-management \
+            service/api-gateway \
+            5005:5000 \
+            > /tmp/task-management-smoke-port-forward.log 2>&1 &
+
+          PF_PID=$!
+          trap 'kill "$PF_PID" 2>/dev/null || true' EXIT
+
+          READY=false
+
+          for attempt in $(seq 1 30); do
+            if ! kill -0 "$PF_PID" 2>/dev/null; then
+              echo "Port-forward process exited unexpectedly."
+              cat /tmp/task-management-smoke-port-forward.log
+              exit 1
+            fi
+
+            if curl -fsS http://127.0.0.1:5005/health >/dev/null; then
+              READY=true
+              break
+            fi
+
+            sleep 2
+          done
+
+          if [ "$READY" != "true" ]; then
+            echo "API Gateway did not become ready."
+            cat /tmp/task-management-smoke-port-forward.log
+            exit 1
+          fi
+
+          /tmp/task-management-smoke-venv/bin/python scripts/smoke_test.py
