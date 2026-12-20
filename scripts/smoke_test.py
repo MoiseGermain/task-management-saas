@@ -71,7 +71,7 @@ def main():
     task_title = f"CI smoke test {unique_id}"
 
     response = SESSION.post(
-        f"{BASE_URL}/api/tasks/",
+        f"{BASE_URL}/api/tasks",
         json={
             "title": task_title,
             "description": "Automated post-deployment smoke test",
