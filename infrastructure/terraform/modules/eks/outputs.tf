@@ -22,3 +22,8 @@ output "node_role_arn" {
   description = "Worker node IAM role ARN."
   value       = aws_iam_role.node.arn
 }
+
+output "cluster_arn" {
+  description = "ARN of the EKS cluster."
+  value       = aws_eks_cluster.main.arn
+}

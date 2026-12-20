@@ -39,4 +39,20 @@ module "eks" {
   min_size     = 0
   desired_size = 1
   max_size     = 2
+
+  github_actions_deploy_role_arn = module.github_actions.github_actions_deploy_role_arn
+}
+
+module "github_actions" {
+  source = "./modules/github-actions"
+
+  project_name         = "task-management-saas"
+  github_owner         = "MoiseGermain"
+  github_repository    = "task-management-saas"
+  github_owner_id      = "60044518"
+  github_repository_id = "1503653460"
+
+  ecr_repository_arns = values(module.ecr.repository_arns)
+  aws_region          = var.aws_region
+  environment         = var.environment
 }

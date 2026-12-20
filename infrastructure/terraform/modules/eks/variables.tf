@@ -57,3 +57,8 @@ variable "max_size" {
   type        = number
   default     = 2
 }
+
+variable "github_actions_deploy_role_arn" {
+  description = "IAM role ARN used by GitHub Actions to deploy into the application namespace."
+  type        = string
+}

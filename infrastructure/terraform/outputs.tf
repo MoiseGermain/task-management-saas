@@ -42,3 +42,13 @@ output "eks_node_group_name" {
   description = "EKS managed node group name."
   value       = module.eks.node_group_name
 }
+
+output "github_actions_role_arn" {
+  description = "IAM role ARN assumed by GitHub Actions through OIDC."
+  value       = module.github_actions.github_actions_role_arn
+}
+
+output "github_actions_deploy_role_arn" {
+  description = "IAM role ARN used by GitHub Actions to deploy into EKS."
+  value       = module.github_actions.github_actions_deploy_role_arn
+}

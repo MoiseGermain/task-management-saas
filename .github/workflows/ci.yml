@@ -90,3 +90,48 @@ jobs:
           push: true
           tags: |
             ${{ steps.login-ecr.outputs.registry }}/task-management-saas/dev/${{ matrix.service }}:${{ github.sha }}
+  deploy:
+    name: Deploy to Amazon EKS
+    runs-on: [self-hosted, Linux, X64, task-management]
+    needs:
+      - test
+      - build-and-push
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          unset-current-credentials: true
+
+      - name: Configure kubectl
+        run: |
+          aws eks update-kubeconfig \
+            --name task-management-saas-dev \
+            --region "${{ vars.AWS_REGION }}"
+
+      - name: Deploy application with Helm
+        run: |
+          helm upgrade --install task-management \
+            ./helm/task-management-saas \
+            --namespace task-management \
+            --reuse-values \
+            --set-string auth.image.tag="${GITHUB_SHA}" \
+            --set-string task.image.tag="${GITHUB_SHA}" \
+            --set-string gateway.image.tag="${GITHUB_SHA}" \
+            --wait \
+            --timeout 10m
+
+      - name: Verify deployment
+        run: |
+          kubectl get deployments -n task-management
+          kubectl get pods -n task-management
