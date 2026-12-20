@@ -1,0 +1,47 @@
+global:
+  namespace: task-management
+  existingSecret: task-management-secrets
+
+postgres:
+  image: postgres:16-alpine
+  storageClass: gp2
+  storageSize: 8Gi
+  database: task_management
+  username: postgres
+  port: 5432
+
+auth:
+  replicaCount: 1
+  image:
+    repository: 228710519853.dkr.ecr.us-east-1.amazonaws.com/task-management-saas/dev/auth-service
+    tag: v1.0.0
+    pullPolicy: IfNotPresent
+  port: 5001
+
+task:
+  replicaCount: 1
+  image:
+    repository: 228710519853.dkr.ecr.us-east-1.amazonaws.com/task-management-saas/dev/task-service
+    tag: v1.0.0
+    pullPolicy: IfNotPresent
+  port: 5002
+
+gateway:
+  replicaCount: 1
+  image:
+    repository: 228710519853.dkr.ecr.us-east-1.amazonaws.com/task-management-saas/dev/api-gateway
+    tag: v1.0.0
+    pullPolicy: IfNotPresent
+  port: 5000
+
+prometheus:
+  enabled: true
+  image: prom/prometheus:v3.2.1
+  port: 9090
+
+grafana:
+  enabled: true
+  image: grafana/grafana:11.5.2
+  port: 3000
+  adminUser: admin
+

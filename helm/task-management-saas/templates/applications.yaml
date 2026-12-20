@@ -1,0 +1,105 @@
+{{- range $name, $config := dict "auth-service" .Values.auth "task-service" .Values.task "api-gateway" .Values.gateway }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+spec:
+  replicas: {{ $config.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ $name }}
+  template:
+    metadata:
+      labels:
+        app: {{ $name }}
+    spec:
+{{- if or (eq $name "auth-service") (eq $name "task-service") }}
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          command:
+            - sh
+            - -c
+            - until pg_isready -h postgres -p 5432 -U postgres -d task_management; do sleep 2; done
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.global.existingSecret }}
+                  key: POSTGRES_PASSWORD
+{{- end }}
+      containers:
+        - name: {{ $name }}
+          image: "{{ $config.image.repository }}:{{ $config.image.tag }}"
+          imagePullPolicy: {{ $config.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ $config.port }}
+          env:
+            - name: JWT_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.global.existingSecret }}
+                  key: JWT_SECRET_KEY
+{{- if eq $name "auth-service" }}
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.global.existingSecret }}
+                  key: JWT_SECRET_KEY
+            - name: POSTGRES_PASSWORD_URLENCODED
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.global.existingSecret }}
+                  key: POSTGRES_PASSWORD_URLENCODED
+            - name: DATABASE_URL
+              value: "postgresql+psycopg://{{ $.Values.postgres.username }}:$(POSTGRES_PASSWORD_URLENCODED)@postgres:5432/{{ $.Values.postgres.database }}?options=-csearch_path%3Dauth"
+          command:
+            - sh
+            - -c
+            - python -m app.init_db && exec gunicorn --bind 0.0.0.0:5001 run:app
+{{- else if eq $name "task-service" }}
+            - name: POSTGRES_PASSWORD_URLENCODED
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.global.existingSecret }}
+                  key: POSTGRES_PASSWORD_URLENCODED
+            - name: DATABASE_URL
+              value: "postgresql+psycopg://{{ $.Values.postgres.username }}:$(POSTGRES_PASSWORD_URLENCODED)@postgres:5432/{{ $.Values.postgres.database }}?options=-csearch_path%3Dtasks"
+          command:
+            - sh
+            - -c
+            - python -m app.init_db && exec gunicorn --bind 0.0.0.0:5002 run:app
+{{- else }}
+            - name: AUTH_SERVICE_URL
+              value: "http://auth-service:5001"
+            - name: TASK_SERVICE_URL
+              value: "http://task-service:5002"
+{{- end }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ $name }}
+  ports:
+    - name: http
+      port: {{ $config.port }}
+      targetPort: http
+{{- end }}
