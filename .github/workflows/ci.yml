@@ -98,6 +98,10 @@ jobs:
       - build-and-push
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
+    env:
+      AWS_PROFILE: ""
+      AWS_DEFAULT_PROFILE: ""
+
     permissions:
       contents: read
       id-token: write
