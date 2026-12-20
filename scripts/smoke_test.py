@@ -80,12 +80,12 @@ def main():
         headers=headers,
         timeout=TIMEOUT
     )
-if response.status_code != 201:
-    print(f"Task creation HTTP status: {response.status_code}")
-    print(f"Task creation response: {response.text[:1000]}")
-    sys.exit(1)
+    if response.status_code != 201:
+        print(f"Task creation HTTP status: {response.status_code}")
+        print(f"Task creation response: {response.text[:1000]}")
+        sys.exit(1)
 
-check(True, "Task creation")
+    check(True, "Task creation")
     task = response.json().get("task", {})
     task_id = task.get("id")
     check(task_id is not None, "Task ID returned")
