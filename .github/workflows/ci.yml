@@ -98,10 +98,6 @@ jobs:
       - build-and-push
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
-    env:
-      AWS_PROFILE: ""
-      AWS_DEFAULT_PROFILE: ""
-
     permissions:
       contents: read
       id-token: write
@@ -119,12 +115,15 @@ jobs:
 
       - name: Configure kubectl
         run: |
+          unset AWS_PROFILE AWS_DEFAULT_PROFILE
+
           aws eks update-kubeconfig \
             --name task-management-saas-dev \
             --region "${{ vars.AWS_REGION }}"
 
       - name: Deploy application with Helm
         run: |
+          unset AWS_PROFILE AWS_DEFAULT_PROFILE
           helm upgrade --install task-management \
             ./helm/task-management-saas \
             --namespace task-management \
@@ -137,6 +136,7 @@ jobs:
 
       - name: Verify deployment
         run: |
+          unset AWS_PROFILE AWS_DEFAULT_PROFILE
           kubectl rollout status deployment/api-gateway -n task-management --timeout=180s
           kubectl rollout status deployment/auth-service -n task-management --timeout=180s
           kubectl rollout status deployment/task-service -n task-management --timeout=180s
@@ -145,6 +145,7 @@ jobs:
 
       - name: Run post-deployment smoke tests
         run: |
+          unset AWS_PROFILE AWS_DEFAULT_PROFILE
           set -e
 
           python3 -m venv /tmp/task-management-smoke-venv
