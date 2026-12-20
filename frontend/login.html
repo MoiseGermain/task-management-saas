@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in | TaskFlow</title><link rel="stylesheet" href="styles.css"><style>body{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#f7f8fc,#f0efff)}.login-wrap{width:min(420px,calc(100% - 32px));background:#fff;border:1px solid #eceef5;border-radius:18px;padding:36px;box-shadow:0 18px 55px #29395b12}.login-brand{display:flex;align-items:center;justify-content:center;gap:10px;font:800 24px Manrope;color:#1d2540;margin-bottom:32px}.login-brand .brand-mark{font-size:19px}.login-wrap h1{text-align:center;font:800 24px Manrope;letter-spacing:-.7px;margin:0 0 7px}.login-sub{text-align:center;color:#929aaa;font-size:12px;margin:0 0 27px}.login-form{display:grid;gap:15px}.login-form label{display:grid;gap:7px;color:#596174;font-size:11px;font-weight:700}.login-form input{height:43px;border:1px solid #e7eaf0;border-radius:8px;padding:0 12px;font:12px 'DM Sans';outline-color:#6558df}.login-form .primary-btn{height:43px;margin-top:4px}.login-foot{text-align:center;color:#a0a7b4;font-size:10px;margin-top:22px}.login-note{margin-top:17px;background:#f6f5ff;border-radius:8px;padding:10px;color:#746bb4;font-size:10px;line-height:1.5}</style></head><body><main class="login-wrap"><div class="login-brand"><span class="brand-mark">✓</span> taskflow</div><h1>Welcome back</h1><p class="login-sub">Sign in to continue to your workspace.</p><form class="login-form" id="login-form"><label>Email address<input id="email" type="email" required placeholder="you@example.com"></label><label>Password<input id="password" type="password" required placeholder="Enter your password"></label><button class="primary-btn" type="submit">Sign in to TaskFlow&nbsp; →</button></form><div class="login-note" id="login-message" role="status">Sign in with your TaskFlow account.</div><div class="login-foot">© 2026 TaskFlow · Organize work. Make progress.</div></main><script>
+const API_BASE_URL = "http://localhost:5000";
+
+document.getElementById("login-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const button = event.currentTarget.querySelector('button[type="submit"]');
+  const message = document.getElementById("login-message");
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  button.disabled = true;
+  message.textContent = "Signing in...";
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Unable to sign in.");
+    }
+
+    const token = data.token || data.access_token;
+    if (!token) {
+      throw new Error("The login response did not include an authentication token.");
+    }
+
+    sessionStorage.setItem("taskflow_token", token);
+    if (data.user) {
+      sessionStorage.setItem("taskflow_user", JSON.stringify(data.user));
+    }
+
+    window.location.href = "index.html";
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+</script></body></html>

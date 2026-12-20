@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TaskFlow | Task Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">✓</span><span>taskflow</span></a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <a class="nav-item active" href="#dashboard"><span class="nav-icon">▦</span> Overview</a>
+        <a class="nav-item" href="#tasks"><span class="nav-icon">☷</span> My Tasks <span class="nav-count" id="nav-task-count">8</span></a>
+        <a class="nav-item" href="#calendar"><span class="nav-icon">▦</span> Calendar</a>
+        <a class="nav-item" href="#reports"><span class="nav-icon">◫</span> Reports</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="upgrade-card"><div class="sparkle">✦</div><strong>Stay on track</strong><p>Small steps make big progress. Keep your workspace organized.</p><button class="upgrade-btn" id="focus-btn">View focus tips <span>→</span></button></div>
+        <a class="nav-item" href="#settings"><span class="nav-icon">⚙</span> Settings</a>
+        <div class="profile"><div class="avatar">MG</div><div class="profile-copy"><strong>Moise Germain</strong><span>Workspace owner</span></div><button class="more-btn" aria-label="Profile options">···</button></div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="dashboard">
+      <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div><div class="top-actions"><button class="icon-btn" aria-label="Notifications">♧<i></i></button><div class="top-avatar">MG</div></div></header>
+      <section class="welcome-row"><div><div class="eyebrow">SUNDAY, DECEMBER 20, 2026</div><h1>Good afternoon, Moise <span class="wave">✦</span></h1><p class="subtitle">Here's what's happening with your tasks today.</p></div><button class="primary-btn" id="add-task-top"><span>＋</span> Add new task</button></section>
+
+      <section class="stats-grid" aria-label="Task summary">
+        <article class="stat-card"><div class="stat-top"><span>Total tasks</span><span class="stat-icon purple">▤</span></div><div class="stat-number" id="total-count">12</div><div class="stat-foot"><span class="trend positive">↗ 12%</span><span>vs. last week</span></div></article>
+        <article class="stat-card"><div class="stat-top"><span>In progress</span><span class="stat-icon blue">◷</span></div><div class="stat-number" id="progress-count">5</div><div class="stat-foot"><span class="muted-dot blue-dot"></span><span>Keep the momentum going</span></div></article>
+        <article class="stat-card"><div class="stat-top"><span>Completed</span><span class="stat-icon green">✓</span></div><div class="stat-number" id="completed-count">6</div><div class="stat-foot"><span class="trend positive">↗ 8%</span><span>vs. last week</span></div></article>
+        <article class="stat-card"><div class="stat-top"><span>Overdue</span><span class="stat-icon orange">⌛</span></div><div class="stat-number" id="overdue-count">1</div><div class="stat-foot"><span class="muted-dot orange-dot"></span><span>Needs your attention</span></div></article>
+      </section>
+
+      <section class="content-grid">
+        <div class="tasks-panel panel" id="tasks">
+          <div class="panel-heading"><div><h2>My tasks</h2><p>Manage and track your work</p></div><button class="text-btn" id="view-all">View all <span>→</span></button></div>
+          <div class="task-toolbar"><div class="tabs" role="tablist"><button class="tab active" data-filter="all">All tasks <span id="all-tab-count">12</span></button><button class="tab" data-filter="in-progress">In progress</button><button class="tab" data-filter="completed">Completed</button></div><div class="search-wrap"><span>⌕</span><input id="search" placeholder="Search tasks" aria-label="Search tasks"></div></div>
+          <div class="task-table-wrap"><table class="task-table"><thead><tr><th>TASK NAME</th><th>DESCRIPTION</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="task-rows"></tbody></table></div>
+          <div class="table-footer"><span id="showing-count">Showing 5 of 12 tasks</span><div class="pagination"><button disabled>‹</button><button class="page-current">1</button><button>2</button><button>3</button><button>›</button></div></div>
+        </div>
+        <div class="right-column">
+          <section class="panel progress-panel"><div class="panel-heading"><div><h2>Weekly progress</h2><p>Your productivity at a glance</p></div><button class="dots">···</button></div><div class="progress-summary"><div><strong>76%</strong><span>Tasks completed</span></div><div class="progress-ring"><div class="ring-inner"><strong>76%</strong><small>of goal</small></div></div></div><div class="progress-bar"><span></span></div><div class="progress-caption"><span>9 of 12 tasks completed</span><strong>+12.5%</strong></div><div class="week-bars"><div><i style="height:42%"></i><span>Mon</span></div><div><i style="height:68%"></i><span>Tue</span></div><div><i style="height:52%"></i><span>Wed</span></div><div><i style="height:86%"></i><span>Thu</span></div><div><i style="height:72%"></i><span>Fri</span></div><div><i style="height:95%"></i><span>Sat</span></div><div><i style="height:34%"></i><span>Sun</span></div></div></section>
+          <section class="panel focus-panel"><div class="focus-heading"><span class="focus-icon">✦</span><span>UP NEXT</span></div><h3>Make today count.</h3><p>Focus on your highest-priority tasks first. You've got this.</p><div class="focus-task"><span class="priority-dot high-dot"></span><div><strong>Finalize project proposal</strong><small>Today · High priority</small></div></div><button class="focus-link" id="focus-task-btn">Go to task <span>→</span></button></section>
+        </div>
+      </section>
+      <footer class="footer"><span>© 2026 TaskFlow</span><span>Built to help you do your best work.</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><span class="eyebrow">TASK DETAILS</span><h2 id="modal-title">Create a task</h2></div><button class="close-btn" id="close-modal" aria-label="Close">×</button></div>
+      <form id="task-form">
+  <label>Task name
+    <input id="task-title" required maxlength="200" placeholder="e.g. Prepare project update">
+  </label>
+  <label>Description
+    <textarea id="task-description" rows="4" placeholder="Add task details"></textarea>
+  </label>
+  <label>Status
+    <select id="task-status">
+      <option value="todo">To do</option>
+      <option value="in-progress">In progress</option>
+      <option value="completed">Completed</option>
+    </select>
+  </label>
+  <div class="modal-actions">
+    <button type="button" class="secondary-btn" id="cancel-modal">Cancel</button>
+    <button type="submit" class="primary-btn">Save task</button>
+  </div>
+</form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
